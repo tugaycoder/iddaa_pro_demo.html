@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ İddaa Tahmin Sistemi PRO</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #020617;
+    color: #e5e7eb;
+}
+header {
+    background: #020617;
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid #1e293b;
+}
+h1 { color: #38bdf8; font-size: 22px; }
+
+.container {
+    padding: 15px;
+    max-width: 900px;
+    margin: auto;
+}
+.card {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-right: 5px;
+}
+.good { background: #16a34a; }
+.warn { background: #ca8a04; }
+.value { background: #2563eb; }
+
+@media (max-width: 600px) {
+    h1 { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚽ İddaa Tahmin Sistemi – PRO DEMO</h1>
+</header>
+
+<div class="container" id="maclar"></div>
+
+<div class="container">
+    <small>⚠️ Tahmin amaçlıdır. Kesin kazanç içermez.</small>
+</div>
+
+<script>
+// ==========================
+// 📡 CANLI API (HAZIR)
+// ==========================
+// Gerçek kullanımda:
+// const API_KEY = "API_KEYİNİ_BURAYA_YAZ";
+// fetch("https://api-football-v1.p.rapidapi.com/v3/fixtures?date=2026-02-08", {...})
+
+const maclar = [
+{
+    ev: "Fenerbahçe",
+    dep: "Galatasaray",
+    evGol: 2.1,
+    depGol: 1.8,
+    oranMS1: 2.10,
+    oranOver: 1.75
+},
+{
+    ev: "Manchester City",
+    dep: "Arsenal",
+    evGol: 2.4,
+    depGol: 1.6,
+    oranMS1: 1.65,
+    oranOver: 1.60
+}
+];
+
+// ==========================
+// 🧠 YAPAY ZEKA MODELİ (DEMO)
+// ==========================
+function aiTahmin(m) {
+    // Ağırlıklı skor (ML benzeri)
+    let evSkor = m.evGol * 0.6;
+    let depSkor = m.depGol * 0.4;
+
+    let ms = evSkor > depSkor ? "MS 1" : "MS 2";
+    let golOrt = m.evGol + m.depGol;
+    let over = golOrt > 2.5 ? "Over 2.5" : "Under 2.5";
+
+    // Olasılık (basitleştirilmiş)
+    let winProb = Math.min(0.85, evSkor / (evSkor + depSkor));
+    return { ms, over, winProb };
+}
+
+// ==========================
+// 🎯 VALUE BET HESABI
+// ==========================
+function valueBet(prob, oran) {
+    let implied = 1 / oran;
+    let value = (prob - implied) * 100;
+    return value.toFixed(1);
+}
+
+// ==========================
+// 📱 EKRANA BAS
+// ==========================
+const root = document.getElementById("maclar");
+
+maclar.forEach(m => {
+    const t = aiTahmin(m);
+    const value = valueBet(t.winProb, m.oranMS1);
+
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+        <h3>${m.ev} - ${m.dep}</h3>
+
+        <div class="badge good">${t.ms}</div>
+        <div class="badge warn">${t.over}</div>
+
+        <p>🧠 AI Olasılık: ${(t.winProb*100).toFixed(0)}%</p>
+        <p>🎯 Oran: ${m.oranMS1}</p>
+        <p class="badge value">Value Bet: %${value}</p>
+    `;
+    root.appendChild(div);
+});
+</script>
+
+</body>
+</html>
